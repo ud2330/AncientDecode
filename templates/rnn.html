@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LSTM Text Reconstruction</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #786464, #b89c84);
+            color: #fff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 100px auto 60px;
+            padding: 0 20px;
+        }
+
+        h2 {
+            font-family: 'Exo 2', sans-serif;
+            text-align: center;
+            font-size: 2.8em;
+            margin-bottom: 40px;
+            letter-spacing: 1px;
+            color: #f0e6db;
+        }
+
+        form {
+            background: rgba(0,0,0,0.5);
+            padding: 30px 35px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        form:hover { transform: translateY(-3px); box-shadow: 0 12px 35px rgba(0,0,0,0.4); }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin: 15px 0 8px;
+            color: #f4e3d2;
+        }
+
+        input[type=file] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #cbb09c;
+            font-size: 15px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+        input[type=file]::file-selector-button {
+            background: #746152;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        input[type=file]::file-selector-button:hover {
+            background: #746152;
+        }
+
+        button {
+            display: inline-block;
+            padding: 14px 32px;
+            margin-top: 18px;
+            border: none;
+            border-radius: 14px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            color: #fff;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-upload { background: #746152; }
+        .btn-upload:hover { background: #746152; transform: translateY(-2px); }
+
+        .btn-feature { 
+            background: #8a7866; 
+            margin: 10px;
+            width: 200px;
+        }
+        .btn-feature:hover { background: #9d8a76; transform: translateY(-2px); }
+
+        .card {
+            background: rgba(0,0,0,0.45);
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 12px 35px rgba(0,0,0,0.4); }
+
+        .card h3 {
+            font-family: 'Exo 2', sans-serif;
+            margin-bottom: 15px;
+            color: #f0e6db;
+            font-size: 1.7em;
+        }
+
+        pre {
+            background: rgba(255,255,255,0.1);
+            padding: 18px;
+            border-radius: 12px;
+            overflow-x: auto;
+            color: #fff;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .reconstruction-input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #cbb09c;
+            font-size: 16px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            margin-bottom: 15px;
+        }
+
+        .prediction-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 12px;
+            margin: 10px 0;
+            border-left: 4px solid #cbb09c;
+        }
+
+        .quiz-item {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+
+        .quiz-option {
+            margin: 8px 0;
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .quiz-option:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .quiz-option input {
+            margin-right: 10px;
+        }
+
+        .result-correct {
+            background: rgba(76, 175, 80, 0.2);
+            border-left: 4px solid #4CAF50;
+        }
+
+        .result-incorrect {
+            background: rgba(244, 67, 54, 0.2);
+            border-left: 4px solid #F44336;
+        }
+
+        .error {
+            background: rgba(255,0,0,0.4);
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            text-align: center;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .success {
+            background: rgba(76, 175, 80, 0.4);
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            text-align: center;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .analysis-item {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .analysis-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #f0e6db;
+            margin: 10px 0;
+        }
+
+        .analysis-label {
+            font-size: 0.9em;
+            color: #cbb09c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>LSTM Text Reconstruction</h2>
+        
+        <!-- Upload Section -->
+        <form id="uploadForm">
+            <label for="fileInput">Upload Document (TXT, PDF, DOCX):</label>
+            <input type="file" id="fileInput" accept=".txt,.pdf,.docx">
+            <button type="button" id="uploadBtn" class="btn-upload">
+                <i class="fas fa-upload mr-2"></i>Upload & Train Model
+            </button>
+            <div id="uploadResult"></div>
+        </form>
+
+        <!-- Features Grid -->
+        <div class="card">
+            <h3>Document Analysis Features</h3>
+            <p style="text-align: center; margin-bottom: 20px; color: #f4e3d2;">
+                All features work on the uploaded document - no additional input needed!
+            </p>
+            <div class="feature-grid">
+                <button class="btn-feature" onclick="summarizeDocument()">
+                    <i class="fas fa-file-contract mr-2"></i>Summarize Document
+                </button>
+                <button class="btn-feature" onclick="generateStory()">
+                    <i class="fas fa-book mr-2"></i>Generate Story
+                </button>
+                <button class="btn-feature" onclick="analyzeStyle()">
+                    <i class="fas fa-chart-bar mr-2"></i>Analyze Writing Style
+                </button>
+                
+            </div>
+        </div>
+
+        <!-- Text Reconstruction -->
+        <div class="card">
+            <h3>Text Reconstruction</h3>
+            <p>Enter incomplete sentence or use [MASK] for missing words:</p>
+            <input type="text" id="reconstructionInput" class="reconstruction-input" 
+                   placeholder="e.g., 'The weather today is [MASK]' or 'I want to go to the ___'">
+            <button onclick="reconstructText()" class="btn-upload">
+                <i class="fas fa-magic mr-2"></i>Get Top 3 Completions
+            </button>
+            <div id="reconstructionResult"></div>
+        </div>
+
+        <!-- Results Area -->
+        <div id="resultsArea"></div>
+    </div>
+
+    <script>
+        // Upload document
+        document.getElementById('uploadBtn').addEventListener('click', async () => {
+            const fileInput = document.getElementById('fileInput');
+            if (!fileInput.files.length) {
+                showError('uploadResult', 'Please select a file first');
+                return;
+            }
+
+            const button = document.getElementById('uploadBtn');
+            setLoading(button, 'Processing...');
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showSuccess('uploadResult', `Document processed successfully! Trained on ${data.sequences} sequences.`);
+                    // Clear previous results
+                    document.getElementById('resultsArea').innerHTML = '';
+                } else {
+                    showError('uploadResult', data.error);
+                }
+            } catch (error) {
+                showError('uploadResult', `Upload failed: ${error.message}`);
+            } finally {
+                removeLoading(button, 'Upload & Train Model');
+            }
+        });
+
+        // Text reconstruction
+        async function reconstructText() {
+            const input = document.getElementById('reconstructionInput').value;
+            if (!input.trim()) {
+                alert('Please enter text to reconstruct');
+                return;
+            }
+
+            const button = document.querySelector('#reconstructionInput').nextElementSibling;
+            setLoading(button, 'Processing...');
+
+            try {
+                const response = await fetch('/reconstruct', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ text: input })
+                });
+                
+                const data = await response.json();
+                const resultDiv = document.getElementById('reconstructionResult');
+                
+                if (data.success) {
+                    let html = '<h4>Top 3 Completions:</h4>';
+                    data.predictions.forEach((prediction, index) => {
+                        html += `
+                            <div class="prediction-item">
+                                <strong>${index + 1}.</strong> ${prediction}
+                            </div>
+                        `;
+                    });
+                    resultDiv.innerHTML = html;
+                } else {
+                    showError('reconstructionResult', data.error);
+                }
+            } catch (error) {
+                showError('reconstructionResult', `Reconstruction failed: ${error.message}`);
+            } finally {
+                removeLoading(button, 'Get Top 3 Completions');
+            }
+        }
+
+        // Summarize document
+        async function summarizeDocument() {
+            const button = event.target;
+            setLoading(button, 'Generating Summary...');
+
+            try {
+                const response = await fetch('/summarize', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResult('Document Summary', data.summary);
+                } else {
+                    showError('resultsArea', data.error);
+                }
+            } catch (error) {
+                showError('resultsArea', `Summarization failed: ${error.message}`);
+            } finally {
+                removeLoading(button, 'Summarize Document');
+            }
+        }
+
+        // Generate story
+        async function generateStory() {
+            const button = event.target;
+            setLoading(button, 'Generating Story...');
+
+            try {
+                const response = await fetch('/generate_story', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showResult('Generated Story', data.story);
+                } else {
+                    showError('resultsArea', data.error);
+                }
+            } catch (error) {
+                showError('resultsArea', `Story generation failed: ${error.message}`);
+            } finally {
+                removeLoading(button, 'Generate Story');
+            }
+        }
+
+        // Analyze style
+        async function analyzeStyle() {
+            const button = event.target;
+            setLoading(button, 'Analyzing Style...');
+
+            try {
+                const response = await fetch('/analyze_style', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const analysis = data.analysis;
+                    let html = `
+                        <div class="card">
+                            <h3>Writing Style Analysis</h3>
+                            <div class="analysis-grid">
+                                <div class="analysis-item">
+                                    <div class="analysis-value">${analysis.word_count}</div>
+                                    <div class="analysis-label">Word Count</div>
+                                </div>
+                                <div class="analysis-item">
+                                    <div class="analysis-value">${analysis.sentence_count}</div>
+                                    <div class="analysis-label">Sentence Count</div>
+                                </div>
+                                <div class="analysis-item">
+                                    <div class="analysis-value">${analysis.avg_sentence_length}</div>
+                                    <div class="analysis-label">Avg Sentence Length</div>
+                                </div>
+                                <div class="analysis-item">
+                                    <div class="analysis-value">${analysis.avg_word_length}</div>
+                                    <div class="analysis-label">Avg Word Length</div>
+                                </div>
+                                <div class="analysis-item">
+                                    <div class="analysis-value">${analysis.vocabulary_richness}%</div>
+                                    <div class="analysis-label">Vocabulary Richness</div>
+                                </div>
+                                <div class="analysis-item">
+                                    <div class="analysis-value">${analysis.readability}</div>
+                                    <div class="analysis-label">Readability Level</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById('resultsArea').innerHTML = html;
+                } else {
+                    showError('resultsArea', data.error);
+                }
+            } catch (error) {
+                showError('resultsArea', `Style analysis failed: ${error.message}`);
+            } finally {
+                removeLoading(button, 'Analyze Writing Style');
+            }
+        }
+
+        
+        // Utility functions
+        function setLoading(button, text) {
+            button.classList.add('loading');
+            button.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i>${text}`;
+        }
+
+        function removeLoading(button, originalText) {
+            button.classList.remove('loading');
+            const icon = originalText.includes('Upload') ? 'fa-upload' : 
+                        originalText.includes('Summarize') ? 'fa-file-contract' :
+                        originalText.includes('Story') ? 'fa-book' :
+                        originalText.includes('Analyze') ? 'fa-chart-bar' :
+                        originalText.includes('Quiz') ? 'fa-question-circle' :
+                        originalText.includes('Completions') ? 'fa-magic' :
+                        originalText.includes('Submit') ? 'fa-check-circle' : 'fa-upload';
+            button.innerHTML = `<i class="fas ${icon} mr-2"></i>${originalText}`;
+        }
+
+        function showError(containerId, message) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `
+                <div class="error">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    ${message}
+                </div>
+            `;
+        }
+
+        function showSuccess(containerId, message) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `
+                <div class="success">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    ${message}
+                </div>
+            `;
+        }
+
+        function showResult(title, content) {
+            const resultsArea = document.getElementById('resultsArea');
+            resultsArea.innerHTML = `
+                <div class="card">
+                    <h3>${title}</h3>
+                    <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 12px; line-height: 1.6;">
+                        ${content.replace(/\n/g, '<br>')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Handle Enter key in reconstruction input
+        document.getElementById('reconstructionInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                reconstructText();
+            }
+        });
+
+        // Initialize with some helpful tips
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('resultsArea').innerHTML = `
+                <div class="card">
+                    <h3>Welcome to LSTM Text Reconstruction</h3>
+                    <p style="text-align: center; color: #f4e3d2; line-height: 1.6;">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        Upload a document to get started! The system will train an LSTM model on your document 
+                        and enable all the text analysis features.
+                    </p>
+                    <div style="margin-top: 20px; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 10px;">
+                        <h4 style="color: #f0e6db; margin-bottom: 10px;">How to use:</h4>
+                        <ul style="text-align: left; color: #f4e3d2;">
+                            <li>Upload a text file, PDF, or Word document</li>
+                            <li>Use text reconstruction with [MASK] or incomplete sentences</li>
+                            <li>Generate summaries, stories, and quizzes from your document</li>
+                            <li>Analyze writing style and vocabulary</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+        });
+    </script>
+</body>
+</html>

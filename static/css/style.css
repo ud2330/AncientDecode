@@ -1,0 +1,32 @@
+body {
+    background-color: #d8cbc4;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #3d251e;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+button, .btn {
+    background-color: #3d251e;
+    color: #d8cbc4;
+    border: none;
+    padding: 12px 24px;
+    margin-top: 20px;
+    font-size: 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover, .btn:hover {
+    background-color: #5a3a2a;
+}

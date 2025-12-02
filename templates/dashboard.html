@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Analysis Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+    --primary-color: #6B5850;       /* main brown from image */
+    --primary-hover: #7A665E;       /* slightly lighter brown for hover */
+    --secondary-color: #7A665E;     /* buttons */
+    --secondary-hover: #8B746D;     /* button hover */
+    --background-dark: rgba(0,0,0,0.5);
+    --text-light: #f0e6db;
+    --text-lighter: #f4e3d2;
+    --accent-color: #CBB09C;        /* consistent accent */
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Montserrat', sans-serif; background: linear-gradient(135deg,#6B5850,#8B746D); color:#fff; min-height:100vh; line-height:1.5; }
+.container { max-width:1100px; margin:60px auto; padding:0 20px; }
+.header { text-align:center; margin-bottom:40px; }
+h1 { font-family:'Exo 2', sans-serif; font-size:3em; margin-bottom:15px; color:var(--text-light); text-shadow:2px 2px 4px rgba(0,0,0,0.3); }
+.subtitle { font-size:1.1em; color:var(--text-lighter); max-width:600px; margin:0 auto; }
+.dashboard-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(350px,1fr)); gap:25px; }
+.dashboard-card { border-radius:15px; padding:30px 20px; box-shadow:0 8px 25px rgba(0,0,0,0.3); transition:all 0.3s ease; cursor:pointer; border:2px solid transparent; display:flex; flex-direction:column; height:100%; background:var(--primary-color); }
+.dashboard-card:hover { transform:translateY(-6px); box-shadow:0 15px 35px rgba(0,0,0,0.4); background:var(--primary-hover); }
+.card-icon { font-size:3em; margin-bottom:20px; text-align:center; }
+.card-title { font-family:'Exo 2', sans-serif; font-size:1.8em; margin-bottom:15px; text-align:center; color:var(--text-light); }
+.card-description { color:var(--text-lighter); font-size:1em; margin-bottom:20px; text-align:center; flex-grow:1; }
+.card-features { list-style:none; padding:0; margin:15px 0; }
+.card-features li { padding:6px 0; color:var(--text-lighter); position:relative; padding-left:25px; }
+.card-features li:before { content:"✓"; color:#fff; font-weight:bold; position:absolute; left:0; }
+.card-actions { text-align:center; margin-top:auto; }
+.btn-dashboard { display:inline-flex; align-items:center; justify-content:center; padding:12px 25px; background:var(--secondary-color); color:#fff; text-decoration:none; border-radius:10px; font-weight:600; transition:all 0.3s ease; cursor:pointer; }
+.btn-dashboard:hover { background:var(--secondary-hover); transform:translateY(-2px); }
+
+/* Card accent borders */
+.card-ocr { border-left:4px solid var(--accent-color); }
+.card-rnn { border-left:4px solid var(--accent-color); }
+
+@media(max-width:768px) {
+    h1 { font-size:2.2em; }
+    .dashboard-grid { grid-template-columns:1fr; }
+    .card-icon { font-size:2.5em; }
+    .card-title { font-size:1.5em; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>Dashboard</h1>
+        <p class="subtitle">Welcome to LegacyDecode & Translation. Choose a tool below to get started with text extraction or advanced text analysis.</p>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- OCR Text Extraction Card -->
+        <div class="dashboard-card card-ocr">
+            <div class="card-icon"><i class="fas fa-file-image"></i></div>
+            <h2 class="card-title">Text Extraction (OCR)</h2>
+            <p class="card-description">Extract text from images, scanned documents, and PDF files using advanced OCR technology.</p>
+            <ul class="card-features">
+                <li>Extract from images and scanned documents</li>
+                <li>Supports JPG, PNG, PDF formats</li>
+                <li>High accuracy character recognition</li>
+                <li>Batch processing</li>
+                <li>Text formatting preservation</li>
+            </ul>
+            <div class="card-actions">
+                <a href="{{ url_for('ocr_route') }}" class="btn-dashboard"><i class="fas fa-arrow-right mr-2"></i>Get Started</a>
+            </div>
+        </div>
+
+        <!-- LSTM Text Reconstruction Card -->
+        <div class="dashboard-card card-rnn">
+            <div class="card-icon"><i class="fas fa-brain"></i></div>
+            <h2 class="card-title">Text Reconstruction & Analysis</h2>
+            <p class="card-description">Advanced text analysis, reconstruction, and generation using LSTM neural networks trained on your documents.</p>
+            <ul class="card-features">
+                <li>Intelligent text completion & reconstruction</li>
+                <li>Document summarization</li>
+                <li>Writing style analysis</li>
+                <li>Content generation & story creation</li>
+                <li>Question generation from documents</li>
+            </ul>
+            <div class="card-actions">
+                <a href="{{ url_for('rnn_dashboard') }}" class="btn-dashboard"><i class="fas fa-arrow-right mr-2"></i>Get Started</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.dashboard-card');
+    cards.forEach(card => {
+        card.addEventListener('click', function(e) {
+            if (!e.target.closest('.btn-dashboard')) {
+                const link = this.querySelector('.btn-dashboard');
+                if (link) window.location.href = link.href;
+            }
+        });
+    });
+});
+</script>
+</body>
+</html>
